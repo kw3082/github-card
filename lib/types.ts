@@ -37,11 +37,17 @@ export interface CardData {
   avatarUrl: string;
   bio: string | null;
   joinedYear: number;
+  accountAgeYears: number;
   followers: number;
   publicRepos: number;
   totalStars: number; // 본인(비-fork) 레포 star 합계
   topLanguages: LanguageStat[]; // 최대 3개
-  topRepo: { name: string; stars: number; url: string } | null;
+  featuredRepo: {
+    name: string;
+    stars: number;
+    url: string;
+    kind: "top" | "recent"; // top=최다 star, recent=가장 최근 푸시(star 없을 때)
+  } | null;
   peakTimeWord: string; // 타이틀용 단어. 예: "새벽" (데이터 없으면 "")
   peakHourLabel: string; // 표시용. 예: "새벽 (0–6시)"
   weekendRatio: number; // 0~100

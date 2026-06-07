@@ -12,9 +12,9 @@ export default function ProfileCard({ data }: { data: CardData }) {
           src={data.avatarUrl}
           alt={`${data.login} 아바타`}
           crossOrigin="anonymous"
-          width={56}
-          height={56}
-          className="h-14 w-14 rounded-full border border-line"
+          width={64}
+          height={64}
+          className="h-16 w-16 rounded-full border border-line"
         />
         <div className="min-w-0">
           <p className="truncate text-lg font-semibold text-foreground">{data.name}</p>
@@ -33,9 +33,9 @@ export default function ProfileCard({ data }: { data: CardData }) {
 
       {/* 숫자 통계 3종 */}
       <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-        <Stat label="public repos" value={data.publicRepos} />
+        <Stat label="공개 레포" value={data.publicRepos} />
         <Stat label="받은 star" value={data.totalStars} />
-        <Stat label="followers" value={data.followers} />
+        <Stat label="팔로워" value={data.followers} />
       </div>
 
       {/* 주력 언어 비율 막대 */}
@@ -63,10 +63,17 @@ export default function ProfileCard({ data }: { data: CardData }) {
         </div>
       )}
 
-      {data.topRepo && (
-        <p className="mt-4 text-sm text-muted">
-          ⭐ 대표 레포 <span className="text-foreground">{data.topRepo.name}</span>{" "}
-          <span className="font-mono text-subtle">({data.topRepo.stars})</span>
+      {data.featuredRepo && (
+        <p className="mt-4 flex flex-wrap items-baseline gap-x-2 text-sm">
+          <span className="text-subtle">
+            {data.featuredRepo.kind === "top" ? "대표 레포" : "최근 레포"}
+          </span>
+          <span className="text-foreground">{data.featuredRepo.name}</span>
+          {data.featuredRepo.kind === "top" && (
+            <span className="font-mono text-subtle">
+              ★ {data.featuredRepo.stars.toLocaleString()}
+            </span>
+          )}
         </p>
       )}
 
@@ -91,7 +98,10 @@ export default function ProfileCard({ data }: { data: CardData }) {
 
       {/* 푸터 */}
       <div className="mt-5 flex items-center justify-between border-t border-line pt-3 text-xs text-subtle">
-        <span>가입 {data.joinedYear}</span>
+        <span>
+          가입 {data.joinedYear}년
+          {data.accountAgeYears >= 1 && ` · ${data.accountAgeYears}년차`}
+        </span>
         <span className="font-mono">github.com/{data.login}</span>
       </div>
     </div>

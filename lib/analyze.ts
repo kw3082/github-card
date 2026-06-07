@@ -104,7 +104,26 @@ export function buildCard(
   const own = repos.filter((r) => !r.fork);
   const langs = topLanguages(repos);
   const totalStars = own.reduce((s, r) => s + r.stargazers_count, 0);
-  const top = [...own].sort((a, b) => b.stargazers_count - a.stargazers_count)[0];
+  // 대표 레포: star가 있으면 최다 star 레포, 없으면 가장 최근 푸시 레포(목록은 pushed 정렬).
+  const byStars = [...own].sort((a, b) => b.stargazers_count - a.stargazers_count)[0];
+  let featuredRepo: CardData["featuredRepo"] = null;
+  if (byStars && byStars.stargazers_count > 0) {
+    featuredRepo = {
+      name: byStars.name,
+      stars: byStars.stargazers_count,
+      url: byStars.html_url,
+      kind: "top",
+    };
+  } else if (own[0]) {
+    featuredRepo = {
+      name: own[0].name,
+      stars: own[0].stargazers_count,
+      url: own[0].html_url,
+      kind: "recent",
+    };
+  }
+  const joinedYear = new Date(user.created_at).getUTCFullYear();
+  const accountAgeYears = Math.max(0, new Date().getUTCFullYear() - joinedYear);
   const time = analyzeTime(events);
   const lastActiveIso = events.find((e) => e.created_at)?.created_at ?? null;
 
@@ -113,15 +132,13 @@ export function buildCard(
     name: user.name ?? user.login,
     avatarUrl: user.avatar_url,
     bio: user.bio,
-    joinedYear: new Date(user.created_at).getUTCFullYear(),
+    joinedYear,
+    accountAgeYears,
     followers: user.followers,
     publicRepos: user.public_repos,
     totalStars,
     topLanguages: langs,
-    topRepo:
-      top && top.stargazers_count > 0
-        ? { name: top.name, stars: top.stargazers_count, url: top.html_url }
-        : null,
+    featuredRepo,
     peakTimeWord: time.word,
     peakHourLabel: time.label,
     weekendRatio: time.weekendRatio,
