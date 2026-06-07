@@ -11,6 +11,7 @@ export default function ProfileCard({ data }: { data: CardData }) {
         <img
           src={data.avatarUrl}
           alt={`${data.login} 아바타`}
+          crossOrigin="anonymous"
           width={56}
           height={56}
           className="h-14 w-14 rounded-full border border-line"
