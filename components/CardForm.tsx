@@ -4,6 +4,9 @@ import { useRef, useState } from "react";
 import type { CardData, CardResponse } from "@/lib/types";
 import ProfileCard from "./ProfileCard";
 
+// 처음 온 사람이 바로 눌러볼 수 있는 예시(클릭하면 즉시 분석).
+const EXAMPLES = ["torvalds", "gaearon", "kw3082"];
+
 export default function CardForm() {
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
@@ -12,18 +15,19 @@ export default function CardForm() {
   const [downloading, setDownloading] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const name = username.trim();
-    if (!name || loading) return;
+  // 입력 제출과 예시 칩이 공유하는 분석 함수.
+  async function analyze(name: string) {
+    const u = name.trim();
+    if (!u || loading) return;
 
+    setUsername(u); // 칩 클릭 시 입력칸에도 반영
     setLoading(true);
     setError(null);
     setCard(null);
 
     try {
       // GitHub가 아니라 우리 서버(/api/card)를 호출 → 토큰은 브라우저에 안 나감
-      const res = await fetch(`/api/card?username=${encodeURIComponent(name)}`);
+      const res = await fetch(`/api/card?username=${encodeURIComponent(u)}`);
       const data: CardResponse = await res.json();
       if (data.ok) setCard(data.card);
       else setError(data.error);
@@ -32,6 +36,11 @@ export default function CardForm() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    analyze(username);
   }
 
   // 카드 DOM을 PNG로 변환해 내려받기.
@@ -79,6 +88,23 @@ export default function CardForm() {
           {loading ? "분석 중…" : "분석"}
         </button>
       </form>
+
+      {/* 결과가 없는 초기/에러 상태에서만 예시 칩 노출 */}
+      {!card && !loading && (
+        <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
+          <span className="text-subtle">예시</span>
+          {EXAMPLES.map((name) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => analyze(name)}
+              className="rounded-full border border-line px-3 py-1 font-mono text-muted transition-colors hover:border-accent/40 hover:text-foreground"
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
 
       {error && (
         <p className="w-full rounded-lg border border-line bg-card px-3 py-2 text-center text-sm text-muted">
