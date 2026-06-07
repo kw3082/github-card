@@ -17,6 +17,7 @@ export interface GitHubRepo {
   stargazers_count: number;
   fork: boolean;
   html_url: string;
+  pushed_at: string; // ISO. 언어 분석 레포 선정 시 최근순 tiebreak에 사용
 }
 
 export interface GitHubEvent {

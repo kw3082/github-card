@@ -40,6 +40,16 @@ function topLanguages(repos: GitHubRepo[]): LanguageStat[] {
     .map(([name, n]) => ({ name, percent: Math.round((n / total) * 100) }));
 }
 
+// 언어별 바이트 합({ Java: n, ... }) → 상위 3개 비율. (대표 언어 카운트보다 정확)
+function topLanguagesFromBytes(bytes: Record<string, number>): LanguageStat[] {
+  const total = Object.values(bytes).reduce((a, b) => a + b, 0);
+  if (total === 0) return [];
+  return Object.entries(bytes)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([name, n]) => ({ name, percent: Math.round((n / total) * 100) }));
+}
+
 // 시간대 버킷(KST). 이벤트 시각을 여기에 분류해 가장 많은 구간을 "주 활동 시간대"로.
 const TIME_BUCKETS = [
   { word: "새벽", label: "새벽 (0–6시)", min: 0, max: 6 },
@@ -100,9 +110,12 @@ export function buildCard(
   user: GitHubUser,
   repos: GitHubRepo[],
   events: GitHubEvent[],
+  langBytes: Record<string, number> = {},
 ): CardData {
   const own = repos.filter((r) => !r.fork);
-  const langs = topLanguages(repos);
+  // 바이트 합산이 가능하면 그것으로(정확), 비면 대표 언어 카운트로 폴백(graceful).
+  const byteLangs = topLanguagesFromBytes(langBytes);
+  const langs = byteLangs.length ? byteLangs : topLanguages(repos);
   const totalStars = own.reduce((s, r) => s + r.stargazers_count, 0);
   // 대표 레포: star가 있으면 최다 star 레포, 없으면 가장 최근 푸시 레포(목록은 pushed 정렬).
   const byStars = [...own].sort((a, b) => b.stargazers_count - a.stargazers_count)[0];

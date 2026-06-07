@@ -10,6 +10,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // OG 이미지의 상대경로를 절대 URL로 해석하려면 필요(없으면 빌드 에러/미리보기 깨짐).
+  metadataBase: new URL("https://imoong-gitcard.vercel.app"),
   title: "GitHub 프로필 분석 카드",
   description:
     "GitHub username으로 만드는 개발자 프로필 카드. 주력 언어·받은 star·활동 시간대를 분석해 한 장으로.",

@@ -1,4 +1,4 @@
-"use client"; // 입력 상태·클릭·fetch·다운로드가 필요 → 클라이언트 컴포넌트
+"use client"; // 입력 상태·클릭·fetch·다운로드·복사가 필요 → 클라이언트 컴포넌트
 
 import { useRef, useState } from "react";
 import type { CardData, CardResponse } from "@/lib/types";
@@ -13,6 +13,7 @@ export default function CardForm() {
   const [error, setError] = useState<string | null>(null);
   const [card, setCard] = useState<CardData | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const [copied, setCopied] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
   // 입력 제출과 예시 칩이 공유하는 분석 함수.
@@ -24,6 +25,7 @@ export default function CardForm() {
     setLoading(true);
     setError(null);
     setCard(null);
+    setCopied(false);
 
     try {
       // GitHub가 아니라 우리 서버(/api/card)를 호출 → 토큰은 브라우저에 안 나감
@@ -64,6 +66,20 @@ export default function CardForm() {
       setError("이미지 생성에 실패했어요. 다시 시도해 주세요.");
     } finally {
       setDownloading(false);
+    }
+  }
+
+  // 공유 링크(/u/<login>) 복사 — 카톡/트위터에 붙이면 OG 미리보기가 뜸.
+  async function copyShareLink() {
+    if (!card) return;
+    try {
+      await navigator.clipboard.writeText(
+        `${window.location.origin}/u/${card.login}`,
+      );
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setError("링크 복사에 실패했어요.");
     }
   }
 
@@ -118,14 +134,23 @@ export default function CardForm() {
           <div ref={cardRef} className="w-full">
             <ProfileCard data={card} />
           </div>
-          <button
-            type="button"
-            onClick={handleDownload}
-            disabled={downloading}
-            className="rounded-lg border border-line bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent/40 disabled:opacity-50"
-          >
-            {downloading ? "이미지 생성 중…" : "⬇ 이미지 다운로드"}
-          </button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={downloading}
+              className="rounded-lg border border-line bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent/40 disabled:opacity-50"
+            >
+              {downloading ? "이미지 생성 중…" : "⬇ 이미지 다운로드"}
+            </button>
+            <button
+              type="button"
+              onClick={copyShareLink}
+              className="rounded-lg border border-line bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-accent/40"
+            >
+              {copied ? "복사됨 ✓" : "공유 링크 복사"}
+            </button>
+          </div>
         </div>
       )}
     </div>
