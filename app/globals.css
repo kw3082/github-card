@@ -1,26 +1,40 @@
+/* Pretendard 폰트 (CDN) — Tailwind 불러오기보다 위에 와야 합니다. */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css");
 @import "tailwindcss";
 
+/* 다크 전용 색 토큰. 시맨틱 유틸(bg-background/text-foreground/...)로만 색을 쓰면
+   값은 여기서 한 번만 관리됩니다. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0a0a0b;
+  --foreground: #f4f4f5; /* 제목·강조 텍스트 */
+  --muted: #a1a1aa; /* 본문·보조 텍스트 */
+  --subtle: #71717a; /* 라벨·날짜 */
+  --card: #161618; /* 카드 배경 */
+  --line: #27272a; /* 테두리 */
+  --accent: #22d3ee; /* 포인트(시안) */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --font-sans:
+    "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI",
+    "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  /* 한글이 단어 중간에서 잘리지 않게(띄어쓰기에서만 줄바꿈) */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
